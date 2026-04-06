@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>เศรษฐศาสตร์วิศวกรรมสำหรับโรงงาน (Manufacturing Economics)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Fonts: Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- KaTeX for Academic Math Formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            try {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            } catch (e) { console.error("KaTeX Render Error:", e); }
+            openTab('tab-cost-be', null);
+        });
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Prompt', 'sans-serif'] },
+                    colors: { primary: '#1e3a8a', secondary: '#3b82f6', accent: '#10b981', surface: '#f8fafc' }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; color: #334155; scroll-behavior: smooth; }
+        
+        /* Tab System */
+        .tab-btn { position: relative; transition: all 0.3s ease; }
+        .tab-btn::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 0; height: 4px; background-color: #1e3a8a; transition: width 0.3s ease; border-radius: 4px 4px 0 0;
+        }
+        .tab-btn.active { color: #1e3a8a; font-weight: 700; background-color: white; }
+        .tab-btn.active::after { width: 100%; }
+        
+        .tab-content { display: none; opacity: 0; transform: translateY(10px); transition: opacity 0.4s ease, transform 0.4s ease; }
+        .tab-content.active { display: block; opacity: 1; transform: translateY(0); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Custom Box Styles */
+        .math-box { @apply bg-white p-4 rounded-xl border border-gray-200 shadow-sm overflow-x-auto my-4 flex justify-center text-lg text-primary font-serif; }
+        
+        /* Nomenclature (Definition List) */
+        .nomenclature { @apply bg-gray-50 p-4 md:p-5 rounded-xl border border-gray-200 mb-6 text-sm md:text-base; }
+        .nomenclature-title { @apply font-bold text-gray-800 border-b border-gray-300 pb-2 mb-3 flex items-center; }
+        .nom-grid { @apply grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3; }
+        .nom-item { @apply flex flex-row items-start; }
+        .nom-sym { @apply font-bold text-primary shrink-0 text-right pr-1 font-serif text-base min-w-[2.5rem]; }
+        .nom-eq { @apply font-bold text-gray-400 mr-2 mt-0.5; }
+        .nom-desc { @apply text-gray-700 flex-1 leading-snug pt-0.5; }
+        .nom-unit { @apply text-[11px] text-gray-600 bg-gray-200/70 px-1.5 py-0.5 rounded border border-gray-300 font-medium ml-1.5 whitespace-nowrap inline-block align-middle shadow-sm; }
+
+        .section-divider { display: flex; align-items: center; text-align: center; margin: 2rem 0; }
+        .section-divider::before, .section-divider::after { content: ''; flex: 1; border-bottom: 2px dashed #cbd5e1; }
+        .section-divider:not(:empty)::before { margin-right: 1em; }
+        .section-divider:not(:empty)::after { margin-left: 1em; }
+        
+        /* Dynamic Analysis Box */
+        .analysis-box { @apply bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg text-sm text-gray-700 mt-4 leading-relaxed; }
+        .analysis-box strong { @apply text-blue-800 font-bold; }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-primary to-blue-700 text-white py-8 shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+        <div class="max-w-6xl mx-auto px-4 flex items-center justify-between relative z-10">
+            <div>
+                <h1 class="text-2xl md:text-4xl font-bold mb-2 tracking-wide"><i class="fa-solid fa-industry mr-3"></i>เศรษฐศาสตร์โรงงาน</h1>
+                <p class="text-blue-100 text-sm md:text-base font-light">Manufacturing Economics & Calculator</p>
+            </div>
+            <div class="hidden sm:block text-6xl opacity-20 transform rotate-12"><i class="fa-solid fa-calculator"></i></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8 -mt-6 relative z-20">
+        
+        <!-- Navigation Tabs -->
+        <nav class="flex overflow-x-auto hide-scrollbar bg-white rounded-t-2xl shadow-sm border-b border-gray-200 sticky top-0 z-30">
+            <button class="tab-btn active px-6 py-4 text-sm md:text-base flex-1 text-center min-w-[150px] text-gray-500 hover:text-primary hover:bg-gray-50 whitespace-nowrap" onclick="openTab('tab-cost-be', this)">
+                <i class="fa-solid fa-scale-balanced mb-1 block md:inline md:mr-2"></i>ต้นทุน & จุดคุ้มทุน
+            </button>
+            <button class="tab-btn px-6 py-4 text-sm md:text-base flex-1 text-center min-w-[150px] text-gray-500 hover:text-primary hover:bg-gray-50 whitespace-nowrap" onclick="openTab('tab-machine', this)">
+                <i class="fa-solid fa-robot mb-1 block md:inline md:mr-2"></i>เครื่องจักร & การตัดสินใจ
+            </button>
+            <button class="tab-btn px-6 py-4 text-sm md:text-base flex-1 text-center min-w-[150px] text-gray-500 hover:text-primary hover:bg-gray-50 whitespace-nowrap" onclick="openTab('tab-invest-lcc', this)">
+                <i class="fa-solid fa-chart-pie mb-1 block md:inline md:mr-2"></i>การลงทุน & LCC
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: Cost & Break-Even ==================== -->
+        <div id="tab-cost-be" class="tab-content active bg-white p-6 md:p-10 rounded-b-2xl shadow-sm">
+            
+            <div class="flex items-center mb-6">
+                <div class="bg-blue-100 p-3 rounded-lg text-primary mr-4"><i class="fa-solid fa-coins text-xl"></i></div>
+                <h2 class="text-2xl font-bold text-gray-800">1. โครงสร้างต้นทุน (Cost Structure)</h2>
+            </div>
+            <p class="text-gray-600 mb-4">ต้นทุนรวมในการผลิตเกิดจากการรวมกันของต้นทุนที่หลีกเลี่ยงไม่ได้ (ต้นทุนคงที่) และต้นทุนที่แปรผันตามเนื้องาน (ต้นทุนผันแปร)</p>
+            <div class="math-box bg-gray-50 border-dashed">$$TC = TFC + (v \times Q)$$</div>
+            
+            <!-- Nomenclature -->
+            <div class="nomenclature">
+                <div class="nomenclature-title"><i class="fa-solid fa-book text-gray-400 mr-2"></i> คำอธิบายสัญลักษณ์ทางวิชาการ (Nomenclature)</div>
+                <div class="nom-grid">
+                    <div class="nom-item"><span class="nom-sym">$TC$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนรวม (Total Cost)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym">$TFC$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนคงที่รวม (Total Fixed Cost)<span class="nom-unit">บาท/เดือน</span></span></div>
+                    <div class="nom-item"><span class="nom-sym">$v$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนผันแปรต่อหน่วย (Unit Variable Cost)<span class="nom-unit">บาท/ชิ้น</span></span></div>
+                    <div class="nom-item"><span class="nom-sym">$Q$</span><span class="nom-eq">=</span><span class="nom-desc">ปริมาณการผลิต (Quantity)<span class="nom-unit">ชิ้น</span></span></div>
+                </div>
+            </div>
+
+            <!-- Theory: Break-Even -->
+            <div class="flex items-center mb-6 mt-10">
+                <div class="bg-purple-100 p-3 rounded-lg text-purple-600 mr-4"><i class="fa-solid fa-chart-line text-xl"></i></div>
+                <h2 class="text-2xl font-bold text-gray-800">2. การวิเคราะห์จุดคุ้มทุน (Break-Even Analysis)</h2>
+            </div>
+            <p class="text-gray-600 mb-4">จุดคุ้มทุนเกิดขึ้นเมื่อ <strong class="text-purple-700">รายได้รวม ($TR$) = ต้นทุนรวม ($TC$)</strong> กำไรสุทธิจะเท่ากับศูนย์พอดี</p>
+            <div class="math-box shadow-md ring-1 ring-purple-100">$$Q_{BE} = \frac{TFC}{P - v}$$</div>
+            
+            <div class="nomenclature border-purple-200 bg-purple-50/50">
+                <div class="nomenclature-title text-purple-900"><i class="fa-solid fa-book text-purple-400 mr-2"></i> คำอธิบายสัญลักษณ์เพิ่มเติม</div>
+                <div class="nom-grid">
+                    <div class="nom-item"><span class="nom-sym text-purple-700">$Q_{BE}$</span><span class="nom-eq">=</span><span class="nom-desc">ปริมาณ ณ จุดคุ้มทุน (Break-Even Quantity)<span class="nom-unit">ชิ้น</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-purple-700">$P$</span><span class="nom-eq">=</span><span class="nom-desc">ราคาขายต่อหน่วย (Price)<span class="nom-unit">บาท/ชิ้น</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-purple-700">$CM$</span><span class="nom-eq">=</span><span class="nom-desc">กำไรส่วนเกินต่อหน่วย ($P - v$, Contribution Margin)<span class="nom-unit">บาท/ชิ้น</span></span></div>
+                </div>
+            </div>
+
+            <div class="section-divider"><span class="bg-purple-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow"><i class="fa-solid fa-calculator mr-2"></i>เครื่องคำนวณจุดคุ้มทุน</span></div>
+
+            <!-- Calculator: Break-Even -->
+            <div class="bg-white rounded-2xl shadow-lg border border-purple-100 overflow-hidden mb-4">
+                <div class="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-purple-50/30">
+                    <div class="lg:col-span-5 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-purple-800 mb-1">ต้นทุนคงที่ ($TFC$) <span class="text-xs font-normal text-gray-500">[บาท/เดือน]</span></label>
+                            <input type="number" id="be-fixed" class="w-full p-3 border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none" value="200000" oninput="calculateBreakEven()">
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <label class="block text-sm font-semibold text-purple-800 mb-1">ราคาขาย ($P$) <span class="text-xs font-normal text-gray-500">[บาท/ชิ้น]</span></label>
+                                <input type="number" id="be-price" class="w-full p-3 border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none" value="1000" oninput="calculateBreakEven()">
+                            </div>
+                            <div class="flex-1">
+                                <label class="block text-sm font-semibold text-purple-800 mb-1">ต้นทุนผันแปร ($v$) <span class="text-xs font-normal text-gray-500">[บาท/ชิ้น]</span></label>
+                                <input type="number" id="be-var" class="w-full p-3 border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none" value="600" oninput="calculateBreakEven()">
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic Analysis Box -->
+                        <div id="analysis-be" class="analysis-box"></div>
+                    </div>
+
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="bg-purple-600 text-white p-4 rounded-xl text-center shadow-md">
+                                <div class="text-sm font-medium opacity-90 mb-1">จุดคุ้มทุน ($Q_{BE}$)</div>
+                                <div class="text-3xl font-bold"><span id="res-be">0</span> <span class="text-lg font-normal">ชิ้น/เดือน</span></div>
+                            </div>
+                            <div class="bg-purple-100 text-purple-800 p-4 rounded-xl text-center shadow-sm border border-purple-200">
+                                <div class="text-sm font-medium opacity-90 mb-1">กำไรส่วนเกิน ($CM$)</div>
+                                <div class="text-3xl font-bold"><span id="res-cm">0</span> <span class="text-lg font-normal">บาท/ชิ้น</span></div>
+                            </div>
+                        </div>
+                        <div class="h-[250px] lg:h-full min-h-[250px] bg-white p-4 rounded-xl border border-gray-100 shadow-inner relative">
+                            <canvas id="beChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: Machine & Replacement ==================== -->
+        <div id="tab-machine" class="tab-content bg-white p-6 md:p-10 rounded-b-2xl shadow-sm">
+            
+            <!-- Theory: Depreciation & MHR -->
+            <div class="flex items-center mb-6">
+                <div class="bg-teal-100 p-3 rounded-lg text-teal-600 mr-4"><i class="fa-solid fa-arrow-trend-down text-xl"></i></div>
+                <h2 class="text-2xl font-bold text-gray-800">1. ค่าเสื่อมราคา & อัตราเครื่องจักร (Depreciation & Machine Hour Rate) </h2>
+            </div>
+            <p class="text-gray-600 mb-4">เปลี่ยนมูลค่าเครื่องจักรที่ลดลงให้กลายเป็นต้นทุนการผลิต (วิธีเส้นตรง) เพื่อหาอัตราค่าใช้จ่ายเครื่องจักร (MHR)</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                <div class="math-box">$$D = \frac{C - S}{n}$$</div>
+                <div class="math-box">$$MHR = \frac{D + \text{โสหุ้ย}}{\text{ชั่วโมงทำงาน}}$$</div>
+            </div>
+
+            <div class="nomenclature border-teal-200 bg-teal-50/50">
+                <div class="nomenclature-title text-teal-900"><i class="fa-solid fa-book text-teal-400 mr-2"></i> คำอธิบายสัญลักษณ์ (Nomenclature)</div>
+                <div class="nom-grid">
+                    <div class="nom-item"><span class="nom-sym text-teal-700">$D$</span><span class="nom-eq">=</span><span class="nom-desc">ค่าเสื่อมราคาต่อปี (Annual Depreciation)<span class="nom-unit">บาท/ปี</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-teal-700">$C$</span><span class="nom-eq">=</span><span class="nom-desc">ราคาทุนเครื่องจักร (First Cost / Capital Cost)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-teal-700">$S$</span><span class="nom-eq">=</span><span class="nom-desc">มูลค่าซาก (Salvage Value)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-teal-700">$n$</span><span class="nom-eq">=</span><span class="nom-desc">อายุการใช้งาน (Useful Life)<span class="nom-unit">ปี</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-teal-700">$MHR$</span><span class="nom-eq">=</span><span class="nom-desc">อัตราเครื่องจักร (Machine Hour Rate)<span class="nom-unit">บาท/ชม.</span></span></div>
+                </div>
+            </div>
+
+            <div class="section-divider"><span class="bg-teal-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow"><i class="fa-solid fa-calculator mr-2"></i>ประเมินค่าเสื่อมและ MHR</span></div>
+            
+            <!-- Calculator: Depreciation -->
+            <div class="bg-white rounded-2xl shadow-lg border border-teal-100 overflow-hidden mb-12">
+                <div class="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-teal-50/30">
+                    <div class="lg:col-span-5 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-teal-800 mb-1">ราคาทุน ($C$) <span class="text-xs font-normal text-gray-500">[บาท]</span></label>
+                            <input type="number" id="calc-cost" class="w-full p-2 border border-teal-200 rounded focus:ring-2 focus:ring-teal-500 outline-none" value="1000000" oninput="calculateRate()">
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <label class="block text-sm font-semibold text-teal-800 mb-1">มูลค่าซาก ($S$) <span class="text-xs font-normal text-gray-500">[บาท]</span></label>
+                                <input type="number" id="calc-salvage" class="w-full p-2 border border-teal-200 rounded focus:ring-2 focus:ring-teal-500 outline-none" value="100000" oninput="calculateRate()">
+                            </div>
+                            <div class="w-1/3">
+                                <label class="block text-sm font-semibold text-teal-800 mb-1">อายุ ($n$) <span class="text-xs font-normal text-gray-500">[ปี]</span></label>
+                                <input type="number" id="calc-life" class="w-full p-2 border border-teal-200 rounded focus:ring-2 focus:ring-teal-500 outline-none" value="10" oninput="calculateRate()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-teal-800 mb-1">เวลาทำงาน <span class="text-xs font-normal text-gray-500">[ชั่วโมง/ปี]</span></label>
+                            <input type="number" id="calc-hours" class="w-full p-2 border border-teal-200 rounded focus:ring-2 focus:ring-teal-500 outline-none" value="2400" oninput="calculateRate()">
+                        </div>
+                        
+                        <!-- Dynamic Analysis Box -->
+                        <div id="analysis-dep" class="analysis-box !border-teal-500 !bg-teal-50"></div>
+                    </div>
+                    
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="bg-teal-600 text-white p-4 rounded-xl text-center shadow-md flex justify-between items-center mb-4">
+                            <div class="text-left">
+                                <div class="text-sm opacity-90">ต้นทุนต่อการทำงาน 1 ชม. (MHR)</div>
+                                <div class="text-3xl font-bold"><span id="res-hourly">0.00</span> <span class="text-lg font-normal">บาท/ชม.</span></div>
+                            </div>
+                            <div class="text-right border-l border-teal-500 pl-4">
+                                <div class="text-sm opacity-90">ค่าเสื่อม ($D$)</div>
+                                <div class="text-xl font-bold"><span id="res-yearly-dep">0</span> <span class="text-sm font-normal">บาท/ปี</span></div>
+                            </div>
+                        </div>
+                        <div class="h-[200px] lg:h-full min-h-[200px] bg-white p-4 rounded-xl border border-gray-100 shadow-inner">
+                            <canvas id="depreciationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theory: Machine Selection -->
+            <div class="flex items-center mb-6 mt-10">
+                <div class="bg-cyan-100 p-3 rounded-lg text-cyan-600 mr-4"><i class="fa-solid fa-robot text-xl"></i></div>
+                <h2 class="text-2xl font-bold text-gray-800">2. การเลือกเครื่องจักร (Machine Selection)</h2>
+            </div>
+            <p class="text-gray-600 mb-4">เปรียบเทียบเครื่องจักรทั่วไป (Manual) ที่ค่าเครื่องถูกแต่ผลิตช้า กับเครื่องจักร CNC ที่ค่าเครื่องแพงแต่ผลิตเร็ว เพื่อหาจุดตัดเชิงปริมาณ</p>
+            <div class="math-box border-cyan-200">$$ \text{ปริมาณคุ้มทุน } (Q^*) = \frac{FC_{CNC} - FC_{Manual}}{VC_{Manual} - VC_{CNC}} $$</div>
+
+            <div class="nomenclature border-cyan-200 bg-cyan-50/50">
+                <div class="nom-grid">
+                    <div class="nom-item"><span class="nom-sym text-cyan-700">$Q^*$</span><span class="nom-eq">=</span><span class="nom-desc">ปริมาณจุดตัดตัดสินใจ (Indifference Quantity)<span class="nom-unit">ชิ้น</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-cyan-700">$FC$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนคงที่ หรือราคาซื้อเครื่อง (Fixed Cost)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-cyan-700">$VC$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนผันแปรต่อหน่วย (Variable Cost)<span class="nom-unit">บาท/ชิ้น</span></span></div>
+                </div>
+            </div>
+
+            <div class="section-divider"><span class="bg-cyan-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow"><i class="fa-solid fa-calculator mr-2"></i>วิเคราะห์เลือกระหว่าง A กับ B</span></div>
+
+            <!-- Calculator: Machine Selection -->
+            <div class="bg-white rounded-2xl shadow-lg border border-cyan-100 overflow-hidden mb-12">
+                <div class="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-cyan-50/30">
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+                            <label class="block text-sm font-bold text-gray-800 mb-1">ทางเลือก A (Manual - ทุนต่ำ)</label>
+                            <div class="flex gap-2">
+                                <div class="flex-1">
+                                    <label class="text-[10px] text-gray-500">ค่าเครื่อง ($FC_A$)</label>
+                                    <input type="number" id="sel-a-fc" class="w-full p-2 border border-gray-300 rounded text-sm" value="200000" oninput="calculateSelection()">
+                                </div>
+                                <div class="flex-1">
+                                    <label class="text-[10px] text-gray-500">ค่าผลิต[บาท/ชิ้น] ($VC_A$)</label>
+                                    <input type="number" id="sel-a-vc" class="w-full p-2 border border-gray-300 rounded text-sm" value="80" oninput="calculateSelection()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-cyan-50 p-3 rounded-lg border border-cyan-200">
+                            <label class="block text-sm font-bold text-cyan-800 mb-1">ทางเลือก B (CNC - ทุนสูง)</label>
+                            <div class="flex gap-2">
+                                <div class="flex-1">
+                                    <label class="text-[10px] text-cyan-600">ค่าเครื่อง ($FC_B$)</label>
+                                    <input type="number" id="sel-b-fc" class="w-full p-2 border border-cyan-300 rounded text-sm" value="1500000" oninput="calculateSelection()">
+                                </div>
+                                <div class="flex-1">
+                                    <label class="text-[10px] text-cyan-600">ค่าผลิต [บาท/ชิ้น] ($VC_B$)</label>
+                                    <input type="number" id="sel-b-vc" class="w-full p-2 border border-cyan-300 rounded text-sm" value="15" oninput="calculateSelection()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border-2 border-dashed border-gray-300">
+                            <label class="block text-sm font-semibold text-gray-800 mb-1 text-center">ยอดผลิตที่คาดหวัง (Batch Size)</label>
+                            <input type="number" id="sel-demand" class="w-full p-2 border border-gray-300 rounded font-bold text-center bg-gray-50 text-lg" value="25000" oninput="calculateSelection()">
+                            <div class="text-xs text-center text-gray-500 mt-1">[ชิ้น]</div>
+                        </div>
+                        
+                        <!-- Dynamic Analysis Box -->
+                        <div id="analysis-sel" class="analysis-box !border-cyan-500 !bg-cyan-50"></div>
+                    </div>
+                    
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="bg-cyan-600 text-white p-4 rounded-xl text-center shadow-md flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                            <div>
+                                <div class="text-xs opacity-90">ผลิตถึงจุดนี้ CNC จะเริ่มคุ้ม ($Q^*$)</div>
+                                <div class="text-2xl font-bold"><span id="res-sel-q">0</span> ชิ้น</div>
+                            </div>
+                            <div class="bg-white text-cyan-900 px-4 py-2 rounded-lg font-bold shadow-inner" id="res-sel-rec"></div>
+                        </div>
+                        <div class="h-[250px] lg:h-full min-h-[250px] bg-white p-4 rounded-xl border border-gray-100 shadow-inner">
+                            <canvas id="selChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theory: Machine Replacement -->
+            <div class="flex items-center mb-6 mt-10">
+                <div class="bg-rose-100 p-3 rounded-lg text-rose-600 mr-4"><i class="fa-solid fa-retweet text-xl"></i></div>
+                <h2 class="text-2xl font-bold text-gray-800">3. การทดแทนเครื่องจักร (Machine Replacement)</h2>
+            </div>
+            <p class="text-gray-600 mb-4">วิเคราะห์ว่าจะ <strong>"ใช้เครื่องเดิม (Defender)"</strong> หรือ <strong>"ซื้อใหม่ (Challenger)"</strong> โดยเทียบต้นทุนเฉลี่ยต่อปี (TAC) ที่สำคัญคือห้ามนำ **"ต้นทุนจม (Sunk Cost)"** หรือราคาที่เคยซื้อเครื่องเก่าในอดีตมาคิดเด็ดขาด!</p>
+            <div class="math-box border-rose-200">$$TAC = \text{ค่าเสื่อมราคา} (D) + \text{ค่าซ่อมบำรุงและพลังงาน} (O\&M)$$</div>
+
+            <div class="nomenclature border-rose-200 bg-rose-50/50">
+                <div class="nom-grid">
+                    <div class="nom-item"><span class="nom-sym text-rose-700">$TAC$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนรวมเฉลี่ยรายปี (Total Annual Cost)<span class="nom-unit">บาท/ปี</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-rose-700">$O\&M$</span><span class="nom-eq">=</span><span class="nom-desc">ค่าดำเนินการ/ซ่อมบำรุง (Operation & Maintenance)<span class="nom-unit">บาท/ปี</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-rose-700">$MV$</span><span class="nom-eq">=</span><span class="nom-desc">มูลค่าตลาดปัจจุบัน (Market Value)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-rose-700">$D$</span><span class="nom-eq">=</span><span class="nom-desc">ค่าเสื่อมราคาเครื่องจักร (Depreciation)<span class="nom-unit">บาท/ปี</span></span></div>
+                </div>
+            </div>
+
+            <div class="section-divider"><span class="bg-rose-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow"><i class="fa-solid fa-calculator mr-2"></i>วิเคราะห์การทดแทน</span></div>
+
+            <!-- Calculator: Replacement -->
+            <div class="bg-white rounded-2xl shadow-lg border border-rose-100 overflow-hidden">
+                <div class="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-rose-50/30">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                            <h4 class="font-bold text-gray-800 mb-2 border-b pb-1">เครื่องเก่า (Defender)</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="text-xs text-gray-600">มูลค่าตลาดวันนี้ [บาท] ($MV$)</label><input type="number" id="rep-def-mv" class="w-full p-2 border rounded text-sm" value="200000" oninput="calculateReplacement()"></div>
+                                <div><label class="text-xs text-gray-600">อายุงานเหลือ [ปี] ($n$)</label><input type="number" id="rep-def-life" class="w-full p-2 border rounded text-sm" value="3" oninput="calculateReplacement()"></div>
+                                <div class="col-span-2"><label class="text-xs text-gray-600">ค่าไฟ/ค่าซ่อม [บาทต่อปี] ($O\&M$)</label><input type="number" id="rep-def-om" class="w-full p-2 border rounded text-sm" value="250000" oninput="calculateReplacement()"></div>
+                            </div>
+                        </div>
+                        <div class="bg-rose-50 p-4 rounded-xl border border-rose-200 shadow-sm">
+                            <h4 class="font-bold text-rose-800 mb-2 border-b border-rose-200 pb-1">เครื่องใหม่ (Challenger)</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="col-span-2"><label class="text-xs text-rose-700">ราคาเครื่องใหม่ ($C$)</label><input type="number" id="rep-cha-cost" class="w-full p-2 border rounded border-rose-300 text-sm" value="1000000" oninput="calculateReplacement()"></div>
+                                <div><label class="text-xs text-rose-700">อายุใช้งาน ($n$)</label><input type="number" id="rep-cha-life" class="w-full p-2 border rounded border-rose-300 text-sm" value="10" oninput="calculateReplacement()"></div>
+                                <div><label class="text-xs text-rose-700">มูลค่าซาก ($S$)</label><input type="number" id="rep-cha-sal" class="w-full p-2 border rounded border-rose-300 text-sm" value="100000" oninput="calculateReplacement()"></div>
+                                <div class="col-span-2"><label class="text-xs text-rose-700">ค่าไฟ/ค่าซ่อม [บาทต่อปี] ($O\&M$)</label><input type="number" id="rep-cha-om" class="w-full p-2 border rounded border-rose-300 text-sm" value="80000" oninput="calculateReplacement()"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic Analysis Box -->
+                        <div id="analysis-rep" class="analysis-box !border-rose-500 !bg-rose-50"></div>
+                    </div>
+                    
+                    <div class="lg:col-span-6 flex flex-col">
+                        <div class="bg-rose-600 text-white p-5 rounded-xl shadow-md text-center mb-4">
+                            <div class="text-2xl font-bold mb-1" id="res-rep-decision">รอประมวลผล...</div>
+                            <div class="text-sm bg-rose-800/50 px-3 py-1 rounded inline-block" id="res-rep-savings"></div>
+                        </div>
+                        <div class="bg-white h-[250px] lg:h-full min-h-[250px] rounded-xl border border-rose-100 shadow-inner p-4">
+                            <canvas id="repChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- ==================== TAB 3: Investment & LCC ==================== -->
+        <div id="tab-invest-lcc" class="tab-content bg-white p-6 md:p-10 rounded-b-2xl shadow-sm">
+            
+            <div class="flex items-center mb-6">
+                <div class="bg-amber-100 p-3 rounded-lg text-amber-600 mr-4"><i class="fa-solid fa-code-compare text-xl"></i></div>
+                <h2 class="text-2xl font-bold text-gray-800">1. ผลิตเองหรือสั่งซื้อ (Make or Buy)</h2>
+            </div>
+            <p class="text-gray-600 mb-4">เปรียบเทียบระหว่างการสั่งซื้อจากภายนอก (มีแต่ Variable Cost) กับการตั้งไลน์ผลิตเอง (มี Fixed Cost จากค่าเครื่องจักร แต่ Variable Cost ถูกกว่า)</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="math-box my-0 border-blue-200">$$TC_{buy} = P_{buy} \times Q$$</div>
+                <div class="math-box my-0 border-green-200">$$TC_{make} = FC_{make} + (v_{make} \times Q)$$</div>
+            </div>
+
+            <div class="nomenclature border-amber-200 bg-amber-50/50">
+                <div class="nom-grid">
+                    <div class="nom-item"><span class="nom-sym text-amber-700">$P_{buy}$</span><span class="nom-eq">=</span><span class="nom-desc">ราคาซื้อจากภายนอกต่อชิ้น (Purchase Price)<span class="nom-unit">บาท/ชิ้น</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-amber-700">$FC_{make}$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนคงที่ในการผลิตเอง (Make Fixed Cost)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-amber-700">$v_{make}$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนผันแปรในการผลิตเอง (Make Variable Cost)<span class="nom-unit">บาท/ชิ้น</span></span></div>
+                </div>
+            </div>
+
+            <div class="section-divider"><span class="bg-amber-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow"><i class="fa-solid fa-calculator mr-2"></i>วิเคราะห์ Make or Buy</span></div>
+            
+            <!-- Calculator: Make or Buy -->
+            <div class="bg-white rounded-2xl shadow-lg border border-amber-100 overflow-hidden mb-12">
+                <div class="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-amber-50/30">
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                            <label class="block text-sm font-semibold text-blue-800 mb-1">ทางเลือก 1: สั่งซื้อ (Buy)</label>
+                            <div>
+                                <label class="text-[10px] text-blue-700">ราคาผู้รับเหมา ($P_{buy}$)</label>
+                                <input type="number" id="mb-pbuy" class="w-full p-2 border border-blue-200 rounded text-sm" value="150" oninput="calculateMakeOrBuy()">
+                            </div>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg border border-green-100">
+                            <label class="block text-sm font-semibold text-green-800 mb-1">ทางเลือก 2: ผลิตเอง (Make)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="text-[10px] text-green-700">ต้นทุนเครื่อง ($FC_{make}$)</label><input type="number" id="mb-fcmake" class="w-full p-2 border border-green-200 rounded text-sm" value="500000" oninput="calculateMakeOrBuy()"></div>
+                                <div><label class="text-[10px] text-green-700">ค่าผลิต/ชิ้น ($v_{make}$)</label><input type="number" id="mb-vmake" class="w-full p-2 border border-green-200 rounded text-sm" value="50" oninput="calculateMakeOrBuy()"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border-2 border-dashed border-gray-300">
+                            <label class="block text-sm font-semibold text-gray-800 mb-1 text-center">ยอดต้องการใช้ (Demand)</label>
+                            <input type="number" id="mb-demand" class="w-full p-2 border border-gray-300 rounded font-bold text-center bg-gray-50 text-lg" value="4000" oninput="calculateMakeOrBuy()">
+                            <div class="text-xs text-center text-gray-500 mt-1">[ชิ้น]</div>
+                        </div>
+                        
+                        <!-- Dynamic Analysis Box -->
+                        <div id="analysis-mb" class="analysis-box !border-amber-500 !bg-amber-50"></div>
+                    </div>
+                    
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="bg-amber-600 text-white p-4 rounded-xl text-center shadow-md flex flex-col md:flex-row justify-between items-center mb-4 px-6 gap-4">
+                            <div>
+                                <div class="text-xs opacity-90">จุดตัดตัดสินใจ ($Q^*$)</div>
+                                <div class="text-2xl font-bold"><span id="res-mb-q">0</span> ชิ้น</div>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-lg font-bold shadow-inner text-sm" id="res-mb-rec"></div>
+                        </div>
+                        <div class="h-[250px] lg:h-full min-h-[250px] bg-white p-4 rounded-xl border border-gray-100 shadow-inner relative">
+                            <canvas id="mbChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theory: Life Cycle Costing (LCC) -->
+            <div class="flex items-center mb-6 mt-10">
+                <div class="bg-orange-100 p-3 rounded-lg text-orange-600 mr-4"><i class="fa-solid fa-leaf text-xl"></i></div>
+                <h2 class="text-2xl font-bold text-gray-800">2. ต้นทุนตลอดอายุการใช้งาน (LCC)</h2>
+            </div>
+            <p class="text-gray-700 mb-4 text-sm md:text-base">Life Cycle Costing (LCC) คือการมองต้นทุนแบบ <strong>"Total Cost of Ownership"</strong> เครื่องจักรบางรุ่นอาจมีราคาถูกตอนซื้อ แต่กินไฟและซ่อมบำรุงแพง LCC ช่วยให้เห็นต้นทุนรวมทั้งหมดตลอดอายุการใช้งาน</p>
+            <div class="math-box border-orange-200">$$LCC \approx IC + \sum E + \sum M - S$$</div>
+
+            <div class="nomenclature border-orange-200 bg-orange-50/50">
+                <div class="nom-grid">
+                    <div class="nom-item"><span class="nom-sym text-orange-700">$LCC$</span><span class="nom-eq">=</span><span class="nom-desc">ต้นทุนตลอดอายุการใช้งาน (Life Cycle Cost)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-orange-700">$IC$</span><span class="nom-eq">=</span><span class="nom-desc">ราคาเครื่องเริ่มต้น (Initial Cost)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-orange-700">$\sum E$</span><span class="nom-eq">=</span><span class="nom-desc">ค่าพลังงานรวมตลอดอายุ (Total Energy Cost)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-orange-700">$\sum M$</span><span class="nom-eq">=</span><span class="nom-desc">ค่าซ่อมบำรุงรวมตลอดอายุ (Total Maintenance Cost)<span class="nom-unit">บาท</span></span></div>
+                    <div class="nom-item"><span class="nom-sym text-orange-700">$S$</span><span class="nom-eq">=</span><span class="nom-desc">มูลค่าซาก (Salvage Value)<span class="nom-unit">บาท</span></span></div>
+                </div>
+            </div>
+
+            <div class="section-divider"><span class="bg-orange-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow"><i class="fa-solid fa-calculator mr-2"></i>ประเมินต้นทุน LCC</span></div>
+
+            <!-- Calculator: LCC -->
+            <div class="bg-white rounded-2xl shadow-lg border border-orange-100 overflow-hidden">
+                <div class="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-orange-50/30">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">ราคาเริ่มต้น ($IC$) <span class="text-xs font-normal text-gray-500">[บาท]</span></label>
+                            <input type="number" id="lcc-ic" class="w-full p-2 border border-orange-300 rounded focus:ring-2 focus:ring-orange-500 outline-none" value="1200000" oninput="calculateLCC()">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">อายุงาน ($n$) <span class="text-xs font-normal text-gray-500">[ปี]</span></label>
+                                <input type="number" id="lcc-life" class="w-full p-2 border border-orange-300 rounded focus:ring-2 focus:ring-orange-500 outline-none" value="10" oninput="calculateLCC()">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">มูลค่าซาก ($S$) <span class="text-xs font-normal text-gray-500">[บาท]</span></label>
+                                <input type="number" id="lcc-salvage" class="w-full p-2 border border-orange-300 rounded focus:ring-2 focus:ring-orange-500 outline-none" value="100000" oninput="calculateLCC()">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-yellow-50 p-3 rounded border border-yellow-200">
+                                <label class="block text-xs font-semibold text-yellow-800 mb-1"><i class="fa-solid fa-bolt mr-1"></i>ค่าพลังงาน/ปี</label>
+                                <input type="number" id="lcc-energy" class="w-full p-2 border border-yellow-300 rounded focus:ring-2 focus:ring-yellow-500 outline-none text-sm" value="150000" oninput="calculateLCC()">
+                            </div>
+                            <div class="bg-red-50 p-3 rounded border border-red-200">
+                                <label class="block text-xs font-semibold text-red-800 mb-1"><i class="fa-solid fa-wrench mr-1"></i>ค่าซ่อมบำรุง/ปี</label>
+                                <input type="number" id="lcc-maint" class="w-full p-2 border border-red-300 rounded focus:ring-2 focus:ring-red-500 outline-none text-sm" value="80000" oninput="calculateLCC()">
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic Analysis Box -->
+                        <div id="analysis-lcc" class="analysis-box !border-orange-500 !bg-orange-50"></div>
+                    </div>
+                    
+                    <div class="lg:col-span-6 flex flex-col justify-between items-center">
+                        <div class="w-full bg-orange-600 text-white p-4 rounded-xl shadow-md text-center mb-4">
+                            <div class="text-sm font-medium opacity-90 mb-1">ต้นทุน LCC รวมสุทธิ</div>
+                            <div class="text-3xl font-bold"><span id="res-lcc-total">0</span> <span class="text-lg font-normal">บาท</span></div>
+                            <div class="text-sm opacity-80 mt-1">เฉลี่ย <span class="font-bold" id="res-lcc-avg">0</span> บาท/ปี</div>
+                        </div>
+                        <div class="w-full max-w-[280px] h-[280px] relative">
+                            <canvas id="lccChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 py-8 text-center text-sm mt-10">
+        <div class="max-w-6xl mx-auto px-4">
+            <p><i class="fa-solid fa-industry mr-2"></i> Developed for Production Engineering Education by ชัยวัฒน์ วัฒนะกุล</p>
+            <p class="mt-2 text-xs opacity-60">Designed for Educational Purposes &copy; 2026</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Global variables for charts
+        let charts = { dep: null, be: null, pb: null, mb: null, rep: null, sel: null, lcc: null };
+
+        // Formatter for numbers
+        const numFormat = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 2 });
+        const intFormat = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 });
+
+        // Tab Navigation
+        function openTab(tabId, btnElement = null) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            let btn = btnElement || document.querySelector(`button[onclick*="${tabId}"]`);
+            if(btn) {
+                btn.classList.add('active');
+                if(btnElement) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+            
+            setTimeout(() => { 
+                if(tabId === 'tab-cost-be') calculateBreakEven();
+                if(tabId === 'tab-machine') { calculateRate(); calculateSelection(); calculateReplacement(); }
+                if(tabId === 'tab-invest-lcc') { calculateMakeOrBuy(); calculateLCC(); }
+            }, 100); 
+        }
+
+        // ================= Tab 1: Break-Even =================
+        function calculateBreakEven() {
+            const fixed = parseFloat(document.getElementById('be-fixed').value) || 0;
+            const price = parseFloat(document.getElementById('be-price').value) || 1;
+            const variable = parseFloat(document.getElementById('be-var').value) || 0;
+
+            const cm = price - variable;
+            const beUnits = cm > 0 ? fixed / cm : 0;
+            
+            document.getElementById('res-be').innerText = cm > 0 ? intFormat.format(Math.ceil(beUnits)) : "เป็นไปไม่ได้";
+            document.getElementById('res-cm').innerText = intFormat.format(cm);
+
+            // Dynamic Analysis Generation
+            const analysisEl = document.getElementById('analysis-be');
+            if (cm > 0) {
+                analysisEl.innerHTML = `<strong>💡 บทวิเคราะห์จากตัวเลขของคุณ:</strong> ด้วยราคาขายที่ <strong>${intFormat.format(price)} บาท</strong> และต้นทุนผันแปร <strong>${intFormat.format(variable)} บาท</strong> คุณจะได้กำไรส่วนเกิน (CM) <strong>${intFormat.format(cm)} บาท/ชิ้น</strong> หมายความว่าทุกๆ การขาย 1 ชิ้น จะนำเงินไปช่วยโปะต้นทุนคงที่ ดังนั้นคุณต้องขายให้ได้ <strong>${intFormat.format(Math.ceil(beUnits))} ชิ้น</strong> จึงจะครอบคลุมต้นทุนคงที่ <strong>${intFormat.format(fixed)} บาท</strong> ได้พอดี`;
+            } else {
+                analysisEl.innerHTML = `<span class="text-red-600"><strong>⚠️ คำเตือน:</strong> ราคาขายต่ำกว่าต้นทุนผันแปร ขาดทุนตั้งแต่ชิ้นแรกที่ทำ ไม่มีทางถึงจุดคุ้มทุน! ควรขึ้นราคาหรือลดต้นทุนด่วน</span>`;
+            }
+
+            const maxUnits = Math.ceil(beUnits * 1.8) || 500;
+            const step = Math.ceil(maxUnits / 10);
+            const labels = [], revData = [], costData = [];
+            
+            for(let i = 0; i <= maxUnits; i += step) {
+                labels.push(intFormat.format(i));
+                revData.push(i * price);
+                costData.push(fixed + (i * variable));
+            }
+
+            renderLineChart('be', 'beChart', labels, [
+                { label: 'รายได้รวม (TR)', data: revData, borderColor: '#10b981', borderWidth: 3 },
+                { label: 'ต้นทุนรวม (TC)', data: costData, borderColor: '#ef4444', borderWidth: 3 }
+            ], { y: { title: {display: true, text: 'มูลค่า (บาท)'} }, x: { title: {display: true, text: 'ปริมาณ (ชิ้น)'} } });
+        }
+
+        // ================= Tab 2: Machine Rate (MHR) =================
+        function calculateRate() {
+            const cost = parseFloat(document.getElementById('calc-cost').value) || 0;
+            const salvage = parseFloat(document.getElementById('calc-salvage').value) || 0;
+            const life = parseInt(document.getElementById('calc-life').value) || 1;
+            const hours = parseFloat(document.getElementById('calc-hours').value) || 1;
+
+            const yearlyDep = (cost - salvage) / life;
+            const hourlyRate = yearlyDep / hours;
+            
+            document.getElementById('res-hourly').innerText = numFormat.format(hourlyRate);
+            document.getElementById('res-yearly-dep').innerText = intFormat.format(yearlyDep);
+
+            // Dynamic Analysis Generation
+            document.getElementById('analysis-dep').innerHTML = `<strong>💡 บทวิเคราะห์:</strong> เครื่องจักรมูลค่าสุทธิ (ทุนหักซาก) <strong>${intFormat.format(cost-salvage)} บาท</strong> จะสูญเสียมูลค่า <strong>${intFormat.format(yearlyDep)} บาท/ปี</strong> เมื่อนำมาหารกับเวลาทำงาน <strong>${intFormat.format(hours)} ชม.</strong> ทำให้ต้นทุนการเปิดเครื่องจักรเฉลี่ยอยู่ที่ <strong>${numFormat.format(hourlyRate)} บาท/ชม.</strong> <em>(ทริค: หากทำโอทีเพิ่มชั่วโมงทำงาน ตัวหารจะมากขึ้น ทำให้ MHR ถูกลง)</em>`;
+
+            const labels = [], dataBV = [];
+            for(let i = 0; i <= life; i++) {
+                labels.push("ปี " + i);
+                dataBV.push(Math.max(salvage, cost - (yearlyDep * i)));
+            }
+            
+            renderLineChart('dep', 'depreciationChart', labels, [
+                { label: 'มูลค่าทางบัญชี (BV)', data: dataBV, backgroundColor: 'rgba(13, 148, 136, 0.2)', borderColor: '#0d9488', fill: true }
+            ], { y: { title: {display: true, text: 'มูลค่าทางบัญชี (บาท)'} } });
+        }
+
+        // ================= Tab 2: Machine Selection =================
+        function calculateSelection() {
+            const fcA = parseFloat(document.getElementById('sel-a-fc').value) || 0;
+            const vcA = parseFloat(document.getElementById('sel-a-vc').value) || 0;
+            const fcB = parseFloat(document.getElementById('sel-b-fc').value) || 0;
+            const vcB = parseFloat(document.getElementById('sel-b-vc').value) || 0;
+            const demand = parseFloat(document.getElementById('sel-demand').value) || 0;
+
+            let indiffQ = 0;
+            if (fcB > fcA && vcA > vcB) indiffQ = (fcB - fcA) / (vcA - vcB);
+            else if (fcA > fcB && vcB > vcA) indiffQ = (fcA - fcB) / (vcB - vcA);
+
+            document.getElementById('res-sel-q').innerText = (indiffQ > 0) ? intFormat.format(Math.ceil(indiffQ)) : "-";
+
+            const costA = fcA + (vcA * demand);
+            const costB = fcB + (vcB * demand);
+            const recEl = document.getElementById('res-sel-rec');
+            let recText = "";
+
+            if (costA < costB) { recText = "✔️ เลือก A (Manual)"; recEl.className = "bg-white text-gray-700 px-4 py-2 rounded-lg font-bold shadow-inner"; }
+            else if (costB < costA) { recText = "✔️ เลือก B (CNC)"; recEl.className = "bg-white text-cyan-700 px-4 py-2 rounded-lg font-bold shadow-inner"; }
+            else { recText = "เท่ากัน เลือกอะไรก็ได้"; recEl.className = "bg-white text-amber-700 px-4 py-2 rounded-lg font-bold shadow-inner"; }
+            recEl.innerText = recText;
+
+            // Dynamic Analysis Generation
+            const analysisEl = document.getElementById('analysis-sel');
+            if (indiffQ > 0) {
+                const diffFC = Math.abs(fcB - fcA);
+                const diffVC = Math.abs(vcA - vcB);
+                analysisEl.innerHTML = `<strong>💡 บทวิเคราะห์:</strong> เครื่องจักร B จ่ายค่าเครื่องแพงกว่า <strong>${intFormat.format(diffFC)} บาท</strong> แต่ประหยัดค่าผลิตได้ชิ้นละ <strong>${intFormat.format(diffVC)} บาท</strong> ดังนั้นต้องผลิตอย่างน้อย <strong>${intFormat.format(Math.ceil(indiffQ))} ชิ้น</strong> จึงจะคุ้มทุนส่วนต่างค่าเครื่อง<br><br>👉 ปัจจุบันยอดผลิตเป้าหมายคือ <strong>${intFormat.format(demand)} ชิ้น</strong> ผลวิเคราะห์แนะนำให้ <strong class="text-xl underline">${recText.replace("✔️ ", "")}</strong> (ต้นทุนเฉลี่ยต่ำกว่า)`;
+            } else {
+                analysisEl.innerHTML = `<strong>⚠️ ไม่มีจุดตัด:</strong> เครื่องที่ถูกกว่ามีค่าผลิตที่ถูกกว่าด้วย ดังนั้นให้เลือกเครื่องที่ต้นทุนต่ำกว่าได้เลยโดยไม่ต้องคำนึงถึงปริมาณ`;
+            }
+
+            const maxQ = indiffQ > 0 ? Math.max(Math.ceil(indiffQ * 2), demand * 1.5) : (demand > 0 ? demand * 2 : 10000);
+            const step = Math.ceil(maxQ / 20);
+            const labels = [], atcA = [], atcB = [];
+            
+            for(let i = step; i <= maxQ; i += step) {
+                labels.push(intFormat.format(i));
+                atcA.push((fcA / i) + vcA);
+                atcB.push((fcB / i) + vcB);
+            }
+
+            const yMax = indiffQ > 0 ? Math.max((fcA / (indiffQ*0.2)) + vcA, (fcB / (indiffQ*0.2)) + vcB) : undefined;
+
+            renderLineChart('sel', 'selChart', labels, [
+                { label: 'ต้นทุนเฉลี่ยเครื่อง A', data: atcA, borderColor: '#64748b', tension: 0.4 },
+                { label: 'ต้นทุนเฉลี่ยเครื่อง B', data: atcB, borderColor: '#06b6d4', tension: 0.4 }
+            ], { y: { suggestedMax: yMax, title: {display: true, text: 'บาท/ชิ้น'} }, x: { title: {display: true, text: 'ปริมาณ (ชิ้น)'} } });
+        }
+
+        // ================= Tab 2: Machine Replacement =================
+        function calculateReplacement() {
+            const defMv = parseFloat(document.getElementById('rep-def-mv').value) || 0;
+            const defLife = parseFloat(document.getElementById('rep-def-life').value) || 1;
+            const defOm = parseFloat(document.getElementById('rep-def-om').value) || 0;
+
+            const chaCost = parseFloat(document.getElementById('rep-cha-cost').value) || 0;
+            const chaLife = parseFloat(document.getElementById('rep-cha-life').value) || 1;
+            const chaSal = parseFloat(document.getElementById('rep-cha-sal').value) || 0;
+            const chaOm = parseFloat(document.getElementById('rep-cha-om').value) || 0;
+
+            const defDep = defMv / defLife;
+            const defTac = defDep + defOm;
+            const chaDep = (chaCost - chaSal) / chaLife;
+            const chaTac = chaDep + chaOm;
+
+            const diff = defTac - chaTac;
+            const decisionEl = document.getElementById('res-rep-decision');
+            const savingsEl = document.getElementById('res-rep-savings');
+
+            let finalRec = "";
+            if (chaTac < defTac) {
+                finalRec = "ซื้อใหม่ (Replace)";
+                decisionEl.innerText = "✔️ " + finalRec;
+                decisionEl.className = "text-2xl font-bold text-green-300";
+                savingsEl.innerHTML = `ประหยัดเงินได้ <span class="font-bold text-white">${intFormat.format(diff)}</span> บาท/ปี`;
+            } else if (defTac < chaTac) {
+                finalRec = "ใช้ของเดิม (Keep)";
+                decisionEl.innerText = "✔️ " + finalRec;
+                decisionEl.className = "text-2xl font-bold text-amber-300";
+                savingsEl.innerHTML = `เครื่องใหม่แพงกว่า <span class="font-bold text-white">${intFormat.format(-diff)}</span> บาท/ปี`;
+            }
+
+            // Dynamic Analysis
+            document.getElementById('analysis-rep').innerHTML = `<strong>💡 บทวิเคราะห์:</strong> ต้นทุนรายปี (TAC) ของเครื่องเก่าคือ <strong>${intFormat.format(defTac)} บาท/ปี</strong> (มาจากค่าเสื่อมเสียโอกาสตลาด ${intFormat.format(defDep)} + ค่าซ่อม/ไฟ ${intFormat.format(defOm)})<br>ส่วน TAC เครื่องใหม่คือ <strong>${intFormat.format(chaTac)} บาท/ปี</strong><br>👉 สรุปว่าคุณควร <strong>${finalRec}</strong> เพื่อผลประโยชน์สูงสุดทางการเงิน`;
+
+            const ctx = document.getElementById('repChart').getContext('2d');
+            if(charts.rep) charts.rep.destroy();
+            charts.rep = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['เครื่องเดิม', 'เครื่องใหม่'],
+                    datasets: [
+                        { label: 'O&M รายปี (ค่าไฟ/ซ่อม)', data: [defOm, chaOm], backgroundColor: '#ef4444' },
+                        { label: 'ค่าเสื่อม (ทุน)', data: [defDep, chaDep], backgroundColor: '#3b82f6' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { 
+                        x: { stacked: true, grid:{display:false} }, 
+                        y: { stacked: true, title: {display: true, text: 'ต้นทุนรายปี (บาท/ปี)'}, ticks: { callback: v => intFormat.format(v), font: {family: 'Prompt', size: 10} } } 
+                    },
+                    plugins: { 
+                        legend: { position: 'top', labels: {font: {family: 'Prompt'}} }, 
+                        tooltip: { mode: 'index', titleFont: {family: 'Prompt'}, bodyFont: {family: 'Prompt'}, callbacks: { label: c => ` ${c.dataset.label}: ${intFormat.format(c.parsed.y)} บาท` } } 
+                    }
+                }
+            });
+        }
+
+        // ================= Tab 3: Make or Buy =================
+        function calculateMakeOrBuy() {
+            const pBuy = parseFloat(document.getElementById('mb-pbuy').value) || 0;
+            const fcMake = parseFloat(document.getElementById('mb-fcmake').value) || 0;
+            const vMake = parseFloat(document.getElementById('mb-vmake').value) || 0;
+            const demand = parseFloat(document.getElementById('mb-demand').value) || 0;
+
+            let indiffQ = 0;
+            if (pBuy > vMake) indiffQ = fcMake / (pBuy - vMake);
+
+            document.getElementById('res-mb-q').innerText = (pBuy <= vMake) ? "-" : intFormat.format(Math.ceil(indiffQ));
+
+            const recEl = document.getElementById('res-mb-rec');
+            let txt = "";
+            if (pBuy <= vMake) { txt = "ซื้อคุ้มกว่าเสมอ"; recEl.className = "bg-white text-blue-700 px-4 py-2 rounded-lg font-bold shadow-inner"; }
+            else if (demand > indiffQ) { txt = "ผลิตเอง (Make)"; recEl.className = "bg-white text-green-700 px-4 py-2 rounded-lg font-bold shadow-inner"; }
+            else { txt = "สั่งซื้อ (Buy)"; recEl.className = "bg-white text-blue-700 px-4 py-2 rounded-lg font-bold shadow-inner"; }
+            recEl.innerText = "✔️ " + txt;
+
+            // Analysis
+            const analysisEl = document.getElementById('analysis-mb');
+            if (pBuy <= vMake) {
+                analysisEl.innerHTML = `<strong>💡 บทวิเคราะห์:</strong> ราคาซื้อถูกกว่าต้นทุนผันแปรในการผลิตเอง ไม่ต้องพิจารณาจุดตัด ให้ <strong>สั่งซื้อ</strong> ได้เลย!`;
+            } else {
+                analysisEl.innerHTML = `<strong>💡 บทวิเคราะห์:</strong> ถ้าตั้งไลน์ผลิตเอง คุณประหยัดเงินชิ้นละ <strong>${intFormat.format(pBuy - vMake)} บาท</strong> ดังนั้นต้องมียอดใช้ชิ้นส่วนอย่างน้อย <strong>${intFormat.format(Math.ceil(indiffQ))} ชิ้น</strong> ถึงจะคืนทุนค่าเครื่องจักร <strong>${intFormat.format(fcMake)} บาท</strong> <br>👉 ยอด Demand ปัจจุบันคือ <strong>${intFormat.format(demand)} ชิ้น</strong> ดังนั้นคำตอบที่คุ้มที่สุดคือการ <strong>${txt}</strong>`;
+            }
+
+            const maxQ = indiffQ > 0 ? Math.max(Math.ceil(indiffQ * 1.5), demand * 1.2) : (demand > 0 ? demand * 1.5 : 1000);
+            const step = Math.ceil(maxQ / 10) || 100;
+            const labels = [], buyData = [], makeData = [];
+            
+            for(let i = 0; i <= maxQ; i += step) {
+                labels.push(intFormat.format(i));
+                buyData.push(i * pBuy);
+                makeData.push(fcMake + (i * vMake));
+            }
+
+            renderLineChart('mb', 'mbChart', labels, [
+                { label: 'สั่งซื้อ (Buy)', data: buyData, borderColor: '#3b82f6', borderWidth: 3 },
+                { label: 'ผลิตเอง (Make)', data: makeData, borderColor: '#10b981', borderWidth: 3 }
+            ], { y: { title: {display: true, text: 'ต้นทุนรวม (บาท)'} }, x: { title: {display: true, text: 'ปริมาณความต้องการ (ชิ้น)'} } });
+        }
+
+        // ================= Tab 3: Life Cycle Costing (LCC) =================
+        function calculateLCC() {
+            const ic = parseFloat(document.getElementById('lcc-ic').value) || 0;
+            const life = parseFloat(document.getElementById('lcc-life').value) || 1;
+            const sv = parseFloat(document.getElementById('lcc-salvage').value) || 0;
+            const energyYr = parseFloat(document.getElementById('lcc-energy').value) || 0;
+            const maintYr = parseFloat(document.getElementById('lcc-maint').value) || 0;
+
+            const totalEnergy = energyYr * life;
+            const totalMaint = maintYr * life;
+            const netCap = Math.max(0, ic - sv);
+            const lccTotal = netCap + totalEnergy + totalMaint;
+            const lccAvg = lccTotal / life;
+
+            document.getElementById('res-lcc-total').innerText = intFormat.format(lccTotal);
+            document.getElementById('res-lcc-avg').innerText = intFormat.format(lccAvg);
+
+            // Calculate Percentages for Analysis
+            const pctCap = ((netCap / lccTotal) * 100).toFixed(1);
+            const pctEng = ((totalEnergy / lccTotal) * 100).toFixed(1);
+            const pctMnt = ((totalMaint / lccTotal) * 100).toFixed(1);
+
+            document.getElementById('analysis-lcc').innerHTML = `<strong>💡 บทวิเคราะห์ TCO (Total Cost of Ownership):</strong> แม้เครื่องจักรมีราคาซื้อที่ <strong>${intFormat.format(ic)} บาท</strong> แต่ตลอด ${life} ปี คุณจะต้องรับภาระค่าไฟ <strong>${intFormat.format(totalEnergy)} บาท</strong> และค่าซ่อมบำรุง <strong>${intFormat.format(totalMaint)} บาท</strong><br>📊 <strong>สัดส่วน LCC:</strong> ค่าเครื่องสุทธิ ${pctCap}%, ค่าไฟ ${pctEng}%, และค่าซ่อมบำรุง ${pctMnt}% <br>👉 <em>สรุปคือต้นทุนที่แท้จริงคือ <strong>${intFormat.format(lccAvg)} บาท/ปี</strong> (ซึ่งแพงกว่าราคาตั้งต้นมาก)</em>`;
+
+            const ctx = document.getElementById('lccChart').getContext('2d');
+            if(charts.lcc) charts.lcc.destroy();
+            
+            charts.lcc = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ค่าเครื่องสุทธิ', 'ค่าไฟรวม', 'ค่าซ่อมรวม'],
+                    datasets: [{
+                        data: [netCap, totalEnergy, totalMaint],
+                        backgroundColor: ['#f97316', '#eab308', '#ef4444'],
+                        borderWidth: 2, borderColor: '#fff', hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: {family:'Prompt', size: 12}, usePointStyle: true } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) { return ' ' + context.label + ': ' + intFormat.format(context.parsed) + ' บาท'; }
+                            },
+                            bodyFont: {family: 'Prompt'}, titleFont: {family: 'Prompt'}
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        // ================= Generic Line Chart Renderer =================
+        function renderLineChart(key, canvasId, labels, datasets, extraOpts = {}) {
+            datasets.forEach(ds => { ds.fill = ds.fill || false; ds.tension = ds.tension || 0; ds.pointRadius = ds.pointRadius || 0; ds.pointHoverRadius = 6; });
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            if(charts[key]) charts[key].destroy();
+            
+            charts[key] = new Chart(ctx, {
+                type: 'line', data: { labels: labels, datasets: datasets },
+                options: { 
+                    responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                    plugins: { 
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: {family: 'Prompt'} } },
+                        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${intFormat.format(c.parsed.y)}` }, titleFont: {family: 'Prompt'}, bodyFont: {family: 'Prompt'} }
+                    },
+                    scales: { 
+                        y: Object.assign({ beginAtZero: true, ticks: { callback: v => new Intl.NumberFormat('th-TH', {notation:"compact"}).format(v), font: {family: 'Prompt', size: 10} }, grid: { color: 'rgba(0,0,0,0.05)' } }, extraOpts.y || {}),
+                        x: Object.assign({ ticks: { font: {family: 'Prompt', size: 10} }, grid: { display: false } }, extraOpts.x || {})
+                    } 
+                }
+            });
+        }
+    </script>
+</body>
+</html>
